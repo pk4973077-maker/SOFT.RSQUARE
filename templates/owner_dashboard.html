@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOFT.R² Owner Dashboard</title>
+
+<style>
+body{font-family:Arial;background:#f3f5f9;margin:0;padding:25px;color:#17233b}
+.container{max-width:1200px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:10px;box-shadow:0 3px 12px #0001}
+table{width:100%;border-collapse:collapse;background:white;margin:15px 0 35px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#142b55;color:white}
+button{background:#142b55;color:white;padding:9px 15px;border:0;border-radius:5px;cursor:pointer}
+a{color:#174ea6}
+.logout{float:right}
+.status{font-weight:bold}
+.delete-btn{background:#dc2626;margin-top:5px}
+.delete-btn:hover{background:#991b1b}
+.action-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.action-box form{margin:0}
+.flash{padding:12px;margin:15px 0;border-radius:6px;background:#dcfce7;color:#166534}
+.flash.error{background:#fee2e2;color:#991b1b}
+@media(max-width:700px){
+body{padding:10px}
+table{font-size:12px}
+th,td{padding:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>SOFT.R² Owner Dashboard</h1>
+
+<div class="logout" style="display:flex;gap:10px;">
+
+<a href="{{ url_for('owner_settings') }}"
+style="background:#2563eb;color:white;padding:9px 15px;border-radius:5px;text-decoration:none;">
+Account Settings
+</a>
+
+<form method="POST" action="{{ url_for('owner_logout') }}">
+<button type="submit">Logout</button>
+</form>
+
+</div>
+
+<div style="clear:both"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash {% if category == 'error' %}error{% endif %}">
+{{ message }}
+</div>
+{% endfor %}
+{% endwith %}
+
+<h3>Current Month: {{ current_month }}</h3>
+
+<div class="cards">
+<div class="card"><h3>Client Information</h3><h2>{{ pending_clients|length }}</h2></div>
+<div class="card"><h3>Approved Clients</h3><h2>{{ approved_clients|length }}</h2></div>
+<div class="card"><h3>Payment Done</h3><h2>{{ payment_done|length }}</h2></div>
+<div class="card"><h3>Payment Not Done</h3><h2>{{ payment_not_done|length }}</h2></div>
+</div>
+
+<h2 id="pending">Client Information</h2>
+
+<table>
+<tr>
+<th>Name</th><th>Project</th><th>Email</th><th>Phone</th><th>City</th><th>Action</th>
+</tr>
+
+{% for client in pending_clients %}
+<tr>
+<td>{{ client.client_name }}</td>
+<td>{{ client.project_name or '—' }}</td>
+<td>{{ client.email }}</td>
+<td>{{ client.phone }}</td>
+<td>{{ client.city }}</td>
+<td>
+<div class="action-box">
+<form method="POST" action="{{ url_for('approve_client',client_id=client.id) }}">
+<button type="submit">Approve</button>
+</form>
+
+<form method="POST" action="{{ url_for('delete_client',client_id=client.id) }}"
+onsubmit="return confirmDelete();">
+<button type="submit" class="delete-btn">Delete</button>
+</form>
+</div>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="6">No new client requests.</td></tr>
+{% endfor %}
+</table>
+
+<h2 id="approved">Approved Clients</h2>
+
+<table>
+<tr>
+<th>Client</th><th>Project</th><th>Email</th><th>Phone</th><th>Payment</th><th>History</th><th>Action</th>
+</tr>
+
+{% for client in approved_clients %}
+<tr>
+<td>{{ client.client_name }}</td>
+<td>{{ client.project_name or '—' }}</td>
+<td>{{ client.email }}</td>
+<td>{{ client.phone }}</td>
+<td>Approved</td>
+<td>
+<a href="{{ url_for('payment_history',client_id=client.id) }}">View History</a>
+</td>
+<td>
+<form method="POST" action="{{ url_for('delete_client',client_id=client.id) }}"
+onsubmit="return confirmDelete();">
+<button type="submit" class="delete-btn">Delete</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="7">No approved clients.</td></tr>
+{% endfor %}
+</table>
+
+<h2 id="payment-done">Payment Done</h2>
+
+<table>
+<tr><th>Client</th><th>Project</th><th>Payment Date</th><th>Action</th></tr>
+
+{% for client in payment_done %}
+<tr>
+<td>{{ client.client_name }}</td>
+<td>{{ client.project_name or '—' }}</td>
+<td>{{ client.current_payment_date }}</td>
+<td>
+<form method="POST" action="{{ url_for('delete_client',client_id=client.id) }}"
+onsubmit="return confirmDelete();">
+<button type="submit" class="delete-btn">Delete</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="4">No payments completed this month.</td></tr>
+{% endfor %}
+</table>
+
+<h2 id="payment-not-done">Payment Not Done</h2>
+
+<table>
+<tr><th>Client</th><th>Project</th><th>Action</th></tr>
+
+{% for client in payment_not_done %}
+<tr>
+<td>{{ client.client_name }}</td>
+<td>{{ client.project_name or '—' }}</td>
+<td>
+<div class="action-box">
+<form method="POST" action="{{ url_for('mark_payment_done',client_id=client.id) }}">
+<button type="submit">Payment Done</button>
+</form>
+
+<form method="POST" action="{{ url_for('delete_client',client_id=client.id) }}"
+onsubmit="return confirmDelete();">
+<button type="submit" class="delete-btn">Delete</button>
+</form>
+</div>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="3">All payments completed.</td></tr>
+{% endfor %}
+</table>
+
+</div>
+
+<script>
+function confirmDelete(){
+    return confirm(
+        "WARNING!\n\nAre you sure you want to permanently delete this client?\n\nAll project requests, payment history and login account associated with this email will be deleted.\n\nThis action cannot be undone."
+    );
+}
+</script>
+
+</body>
+</html>

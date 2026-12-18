@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment History | SOFT.R²</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    padding: 25px;
+}
+
+.box {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+h1 {
+    margin-bottom: 25px;
+}
+
+.account-box {
+    background: #f5f7fb;
+    border: 1px solid #dce3ef;
+    padding: 18px;
+    border-radius: 10px;
+    margin: 25px 0;
+}
+
+.account-box h2 {
+    color: #142b55;
+    margin-top: 0;
+}
+
+.info {
+    margin: 12px 0;
+    font-size: 15px;
+}
+
+.reset-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.reset-btn:hover {
+    background: #b91c1c;
+}
+
+.password-note {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.success-message {
+    background: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    overflow-wrap: anywhere;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #142b55;
+    color: white;
+}
+
+a {
+    color: #174ea6;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 10px;
+    }
+
+    .box {
+        padding: 15px;
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 550px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>Payment History</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="success-message">
+            <strong>{{ message }}</strong>
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<h3>Client: {{ client.client_name }}</h3>
+<p>Project: {{ client.project_name or 'Not specified' }}</p>
+<p>Email: {{ client.email }}</p>
+<p>Phone: {{ client.phone }}</p>
+
+<div class="account-box">
+
+    <h2>Client Account Details</h2>
+
+    {% if client_account %}
+
+        <p class="info">
+            <strong>Client ID:</strong>
+            {{ client_account.client_code }}
+        </p>
+
+        <p class="info">
+            <strong>Username:</strong>
+            {{ client_account.username }}
+        </p>
+
+        <p class="info">
+            <strong>Email:</strong>
+            {{ client_account.email }}
+        </p>
+
+        <p class="info">
+            <strong>Password:</strong>
+            Protected (Hashed)
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('reset_client_password', account_id=client_account.id) }}"
+              onsubmit="return confirm('Are you sure you want to reset this client password?');">
+
+            <input type="hidden" name="client_id" value="{{ client.id }}">
+
+            <button type="submit" class="reset-btn">
+                Reset Password
+            </button>
+
+        </form>
+
+        <p class="password-note">
+            Reset karne par naya temporary password generate hoga.
+            Use client ke saath securely share karein.
+        </p>
+
+    {% else %}
+
+        <p>Is email se linked client account nahi mila.</p>
+
+    {% endif %}
+
+</div>
+
+<h2>Payment Records</h2>
+
+<table>
+
+<tr>
+<th>Payment Month</th>
+<th>Status</th>
+<th>Payment Date</th>
+</tr>
+
+{% for payment in payments %}
+
+<tr>
+
+<td>{{ payment.payment_month.strftime('%B %Y') }}</td>
+
+<td>
+{% if payment.paid_at %}
+<strong style="color:green">Done</strong>
+{% else %}
+<strong style="color:red">Not Done</strong>
+{% endif %}
+</td>
+
+<td>{{ payment.paid_at or '—' }}</td>
+
+</tr>
+
+{% else %}
+
+<tr>
+<td colspan="3">No payment history available.</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<a href="{{ url_for('owner_dashboard') }}">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

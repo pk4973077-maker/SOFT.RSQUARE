@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Client Login | SOFT.R²</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f2f5fa;
+            padding: 20px;
+        }
+
+        .login-box {
+            width: 90%;
+            max-width: 430px;
+            background: white;
+            padding: 38px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 800;
+            color: #7138e8;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #142d59;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 17px 0 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #7138e8;
+            box-shadow: 0 0 0 3px #eee8ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: linear-gradient(120deg,#2563eb,#8539ed);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #ffe5e5;
+            color: #a00000;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 13px;
+            background: #f5f3ff;
+            color: #5b21b6;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 23px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back:hover {
+            color: #7138e8;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <div class="logo">SOFT.R²</div>
+
+    <h2>Client Portal</h2>
+
+    <p class="subtitle">
+        Login to access your project information
+    </p>
+
+
+    {% with messages = get_flashed_messages() %}
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    {% if error %}
+
+        <div class="message">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    <form method="POST" action="{{ url_for('client_login') }}">
+
+        <label>Client ID</label>
+
+        <input
+            type="text"
+            name="client_id"
+            placeholder="Example: SOFT-CL-0001"
+            autocomplete="username"
+            required
+        >
+
+
+        <label>Password</label>
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+        >
+
+
+        <button type="submit">
+            Login to Client Portal →
+        </button>
+
+    </form>
+
+
+    <div class="info">
+
+        New Client?
+
+        Submit your project request through the Start Project form.
+        Your Client ID and temporary password will be generated automatically.
+
+        <br><br>
+
+        <a href="/start-project">
+            Start Your Project →
+        </a>
+
+    </div>
+
+
+    <a class="back" href="/">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

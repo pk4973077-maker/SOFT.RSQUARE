@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Dashboard | SOFT.R²</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #142d59;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 span {
+            color: #70b7ff;
+        }
+
+        .header-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            color: #142d59;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .card h2 {
+            color: #142d59;
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .project-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .detail {
+            padding: 15px;
+            background: #f5f7fb;
+            border-radius: 8px;
+        }
+
+        .detail small {
+            display: block;
+            color: #777;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            color: #222;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .paid {
+            background: #d9f8e5;
+            color: #087b36;
+        }
+
+        .unpaid {
+            background: #ffe4e4;
+            color: #b00020;
+        }
+
+        .pending {
+            background: #fff0cf;
+            color: #946000;
+        }
+
+        .approved {
+            background: #d9f8e5;
+            color: #087b36;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f6fb;
+            color: #142d59;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+            line-height: 1.7;
+        }
+
+        .settings-btn {
+            display: inline-block;
+            background: #142d59;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .settings-btn:hover {
+            background: #24477f;
+        }
+
+        .project-block {
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+        }
+
+        .project-block:last-child {
+            border-bottom: none;
+        }
+
+        .project-block h3 {
+            color: #142d59;
+            margin: 20px 0 12px;
+        }
+
+        .service-tag {
+            display: inline-block;
+            background: #eee8ff;
+            color: #7138e8;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin: 4px;
+        }
+
+        .requirements {
+            background: #f5f7fb;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #142d59;
+            color: white;
+            margin-top: 45px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .header-links a {
+                margin-left: 0;
+                margin-right: 12px;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .card {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h2>SOFT<span>.R²</span></h2>
+
+    <div class="header-links">
+
+        <a href="{{ url_for('client_settings') }}">
+            Account Settings
+        </a>
+
+       
+<form action="{{ url_for('client_logout') }}"
+      method="POST"
+      style="display:inline;">
+
+    <button type="submit"
+            style="background:none;
+                   border:none;
+                   color:white;
+                   margin-left:18px;
+                   font-size:14px;
+                   cursor:pointer;">
+        Logout
+    </button>
+
+</form>
+
+    </div>
+
+</header>
+
+
+<div class="container">
+
+    <!-- WELCOME -->
+
+    <div class="welcome">
+
+        <h1>Client Dashboard</h1>
+
+        <p>
+            Welcome! Manage your project information and payment details here.
+        </p>
+
+    </div>
+
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <div class="card">
+
+        <h2>Account Information</h2>
+
+        <div class="project-details">
+
+            <div class="detail">
+                <small>Client ID</small>
+                <strong>{{ account.client_code }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Username</small>
+                <strong>{{ account.username }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Email Address</small>
+                <strong>{{ account.email }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Account Created</small>
+                <strong>
+                    {{ account.created_at.strftime('%d-%m-%Y') if account.created_at else '-' }}
+                </strong>
+            </div>
+
+            <div class="detail">
+                <small>Password Status</small>
+
+                {% if account.password_changed_at %}
+                    <span class="status paid">Password Changed</span>
+                {% else %}
+                    <span class="status pending">Temporary Password</span>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROJECTS -->
+
+    <div class="card">
+
+        <h2>My Projects</h2>
+
+        {% if projects %}
+
+            {% for project in projects %}
+
+                <div class="project-block">
+
+                    <div class="project-details">
+
+                        <div class="detail">
+                            <small>Client Name</small>
+                            <strong>{{ project.client_name }}</strong>
+                        </div>
+
+                        <div class="detail">
+                            <small>Project Name</small>
+                            <strong>
+                                {{ project.project_name or 'Not specified' }}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <small>Organization</small>
+                            <strong>
+                                {{ project.organization or 'Not specified' }}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <small>City</small>
+                            <strong>{{ project.city }}</strong>
+                        </div>
+
+                        <div class="detail">
+                            <small>Phone</small>
+                            <strong>{{ project.phone }}</strong>
+                        </div>
+
+                        <div class="detail">
+                            <small>Project Approval</small>
+                            <span class="status approved">
+                                Approved
+                            </span>
+                        </div>
+
+                        <div class="detail">
+                            <small>Monthly Payment</small>
+
+                            {% if project.current_month_paid %}
+                                <span class="status paid">
+                                    Payment Paid
+                                </span>
+                            {% else %}
+                                <span class="status unpaid">
+                                    Payment Not Paid
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+
+                    <!-- SERVICES -->
+
+                    <h3>Services</h3>
+
+                    {% if project.services_list %}
+
+                        {% for service in project.services_list %}
+
+                            <span class="service-tag">
+                                {{ service }}
+                            </span>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="empty">No services specified.</p>
+
+                    {% endif %}
+
+
+                    <!-- REQUIREMENTS -->
+
+                    <h3>Project Requirements</h3>
+
+                    <div class="requirements">
+                        {{ project.requirements or 'No requirements added.' }}
+                    </div>
+
+
+                    <!-- BUDGET -->
+
+                    <h3>Estimated Budget</h3>
+
+                    <p>
+                        {{ project.budget or 'Not specified' }}
+                    </p>
+
+
+                    <!-- CURRENT PAYMENT -->
+
+                    <h3>Current Month Payment</h3>
+
+                    <p style="margin-bottom:10px;">
+                        {{ current_month }}
+                    </p>
+
+                    {% if project.current_month_paid %}
+
+                        <span class="status paid">
+                            Paid
+                        </span>
+
+                    {% else %}
+
+                        <span class="status unpaid">
+                            Not Paid
+                        </span>
+
+                    {% endif %}
+
+                    {% if project.current_payment_date %}
+
+                        <p style="margin-top:10px;color:#64748b;">
+                            Payment Date:
+                            {{ project.current_payment_date }}
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">
+                No approved project is available for your account yet.
+                Your project details will appear here after admin approval.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PAYMENT HISTORY -->
+
+    <div class="card">
+
+        <h2>Payment History</h2>
+
+        {% if payment_history %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Project</th>
+                            <th>Month</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in payment_history %}
+
+                            <tr>
+
+                                <td>
+                                    {{ payment.project_name or 'Project' }}
+                                </td>
+
+                                <td>
+                                    {{ payment.payment_month.strftime('%B %Y') if payment.payment_month else '-' }}
+                                </td>
+
+                                <td>
+                                    {{ payment.paid_at if payment.paid_at else '-' }}
+                                </td>
+
+                                <td>
+
+                                    {% if payment.paid_at %}
+
+                                        <span class="status paid">
+                                            Paid
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status unpaid">
+                                            Not Paid
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No payment history available yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ACCOUNT SETTINGS -->
+
+    <div class="card">
+
+        <h2>Account Settings</h2>
+
+        <p>
+            You can change your username and password from account settings.
+        </p>
+
+        <a class="settings-btn"
+           href="{{ url_for('client_settings') }}">
+            Manage Account →
+        </a>
+
+    </div>
+
+</div>
+
+
+<footer>
+    © 2026 SOFT.R². All Rights Reserved.
+</footer>
+
+</body>
+</html>

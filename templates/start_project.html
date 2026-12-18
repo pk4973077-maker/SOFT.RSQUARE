@@ -2,14 +2,12 @@
 <html lang="en">
 
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Start Your Project | SOFT.R²</title>
 
 <style>
-
 * {
     margin: 0;
     padding: 0;
@@ -32,8 +30,6 @@ header {
     align-items: center;
     box-shadow: 0 3px 15px rgba(0,0,0,0.06);
 }
-
-/* ORIGINAL TEXT LOGO */
 
 .logo {
     display: flex;
@@ -282,6 +278,35 @@ textarea {
     margin-bottom: 10px;
 }
 
+.account-details {
+    background: white;
+    border: 1px solid #bbf7d0;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.detail-value {
+    font-size: 20px;
+    font-weight: 800;
+    padding: 13px;
+    border-radius: 8px;
+    margin: 10px 0 18px;
+    overflow-wrap: anywhere;
+}
+
+.login-btn {
+    display: inline-block;
+    background: #7138e8;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 8px;
+}
+
 /* FOOTER */
 
 footer {
@@ -293,7 +318,6 @@ footer {
 }
 
 @media(max-width:650px) {
-
     .form-box {
         padding: 23px 17px;
     }
@@ -321,9 +345,7 @@ footer {
     .logo-name {
         font-size: 21px;
     }
-
 }
-
 </style>
 
 </head>
@@ -368,18 +390,72 @@ footer {
         <h2>Thank You, {{ client_name }}!</h2>
 
         <p>
-            Your project form has been submitted successfully
-            for this session.
+            Your project request has been submitted successfully.
         </p>
 
-        <p>
-            Permanent request storage and admin review
-            will be added in the next development phase.
-        </p>
+        {% if account_already_exists %}
+
+        <div class="account-details"
+             style="background:#fff7ed;border-color:#fed7aa;color:#9a3412;">
+
+            <h3>You Already Have a Client Account</h3>
+
+            <p style="margin-top:15px;">
+                Your Client ID:
+            </p>
+
+            <div class="detail-value"
+                 style="color:#7138e8;background:#f5f3ff;">
+                {{ client_id }}
+            </div>
+
+            <p>
+                Your account already exists. For security reasons,
+                your existing password cannot be displayed again.
+                Please login using your saved password.
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="account-details">
+
+            <h3 style="margin-bottom:18px;">
+                Your Client Login Details
+            </h3>
+
+            <p><strong>Your Client ID:</strong></p>
+
+            <div class="detail-value"
+                 style="color:#7138e8;background:#f5f3ff;">
+                {{ client_id }}
+            </div>
+
+            <p><strong>Temporary Password:</strong></p>
+
+            <div class="detail-value"
+                 style="color:#166534;background:#f0fdf4;">
+                {{ temporary_password }}
+            </div>
+
+            <p style="font-size:13px;color:#475569;">
+                Important: Save your Client ID and temporary password
+                securely. This password will be displayed only once.
+                After login, you can change your password.
+            </p>
+
+        </div>
+
+        {% endif %}
 
         <br>
 
-        <a href="/" style="color:#166534;font-weight:bold;">
+        <a href="/client-login" class="login-btn">
+            Client Login →
+        </a>
+
+        <a href="/" style="color:#166534;font-weight:bold;margin:8px;">
             Back to Homepage
         </a>
 
@@ -398,7 +474,6 @@ footer {
 
 
     <form method="POST" action="/start-project">
-
 
         <!-- CLIENT DETAILS -->
 
@@ -722,9 +797,7 @@ footer {
 
 
             <button type="submit" class="submit-btn">
-
                 Submit Project Request →
-
             </button>
 
         </div>

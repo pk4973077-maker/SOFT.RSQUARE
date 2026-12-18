@@ -501,6 +501,84 @@ footer p {
 
 }
 
+
+/* CONTACT POPUP */
+.contact-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.60);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.contact-modal.show {
+    display: flex;
+}
+.contact-modal-box {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    color: #172554;
+    border-radius: 18px;
+    padding: 32px 26px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: contactPopupIn 0.2s ease-out;
+}
+@keyframes contactPopupIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.contact-modal-box h2 {
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+.contact-modal-box > p {
+    color: #64748b;
+    margin-bottom: 23px;
+    line-height: 1.6;
+}
+.contact-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 29px;
+    cursor: pointer;
+    line-height: 1;
+}
+.contact-option {
+    display: block;
+    text-decoration: none;
+    padding: 14px 16px;
+    margin-top: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+.contact-option:hover {
+    transform: translateY(-2px);
+}
+.call-option {
+    color: #ffffff;
+    background: linear-gradient(120deg,#2563eb,#9333ea);
+}
+.whatsapp-option {
+    color: #ffffff;
+    background: #16a34a;
+}
+.contact-number {
+    display: block;
+    font-size: 18px;
+    margin-top: 4px;
+    letter-spacing: 0.4px;
+}
+
 </style>
 </head>
 
@@ -525,7 +603,8 @@ footer p {
         <a href="#services">Services</a>
         <a href="#clients">Solutions</a>
         <a href="#about">About Us</a>
-        <a href="#contact" class="nav-btn">Contact Us</a>
+        <a href="{{ url_for('owner_login') }}">Owner Portal</a>
+        <a href="#" class="nav-btn" id="contactUsBtn" aria-haspopup="dialog" aria-controls="contactModal">Contact Us</a>
     </nav>
 
 </header>
@@ -732,13 +811,130 @@ footer p {
         turn your idea into a digital solution.
     </p>
 
-    <a href="mailto:contact@softrsquaredemo.com"
-       class="primary-btn">
-        Discuss Your Project →
+   
+
+</section>
+
+
+
+<!-- CONTACT US POPUP -->
+<div class="contact-modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="contact-modal-box">
+        <button type="button" class="contact-close" id="closeContactModal" aria-label="Close">&times;</button>
+        <h2 id="contactModalTitle">Contact SOFT.R²</h2>
+        <p>Get in touch with us to discuss your requirements.</p>
+
+        <a class="contact-option call-option" href="tel:+919259624381">
+            📞 Call Mobile Number
+            <span class="contact-number">9259624381</span>
+        </a>
+
+        <a class="contact-option call-option" href="tel:+919258654290">
+            📱 Call / Mobile & WhatsApp
+            <span class="contact-number">9258654290</span>
+        </a>
+
+        <a class="contact-option whatsapp-option"
+           href="https://wa.me/919258654290"
+           target="_blank" rel="noopener noreferrer">
+            WhatsApp Us
+            <span class="contact-number">9258654290</span>
+        </a>
+    </div>
+</div>
+
+
+
+
+<!-- CLIENT PORTAL -->
+
+<section style="
+    padding:65px 8%;
+    text-align:center;
+    background:#f1f5ff;
+">
+
+    <h2 style="
+        color:#142d59;
+        font-size:32px;
+        margin-bottom:15px;
+    ">
+        Client Portal
+    </h2>
+
+    <p style="
+        color:#64748b;
+        margin-bottom:28px;
+        line-height:1.7;
+    ">
+        Access your project details, check payment status
+        and manage your account through our Client Portal.
+    </p>
+
+    <a href="{{ url_for('client_login') }}"
+       style="
+        display:inline-block;
+        padding:13px 28px;
+        background:#142d59;
+        color:white;
+        text-decoration:none;
+        border-radius:7px;
+        margin:7px;
+        font-weight:bold;
+    ">
+        Client Login
+    </a>
+
+    <a href="{{ url_for('client_register') }}"
+       style="
+        display:inline-block;
+        padding:13px 28px;
+        background:#ffffff;
+        color:#142d59;
+        border:2px solid #142d59;
+        text-decoration:none;
+        border-radius:7px;
+        margin:7px;
+        font-weight:bold;
+    ">
+        Create Account
     </a>
 
 </section>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const openButton = document.getElementById("contactUsBtn");
+    const modal = document.getElementById("contactModal");
+    const closeButton = document.getElementById("closeContactModal");
+
+    function openContactModal(event) {
+        event.preventDefault();
+        modal.classList.add("show");
+        closeButton.focus();
+    }
+
+    function closeContactModal() {
+        modal.classList.remove("show");
+        openButton.focus();
+    }
+
+    openButton.addEventListener("click", openContactModal);
+    closeButton.addEventListener("click", closeContactModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeContactModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modal.classList.contains("show")) {
+            closeContactModal();
+        }
+    });
+});
+</script>
 
 <!-- FOOTER -->
 
