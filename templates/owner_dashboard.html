@@ -23,6 +23,7 @@ a{color:#174ea6}
 .action-box form{margin:0}
 .flash{padding:12px;margin:15px 0;border-radius:6px;background:#dcfce7;color:#166534}
 .flash.error{background:#fee2e2;color:#991b1b}
+.requirement{min-width:220px;max-width:350px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 @media(max-width:700px){
 body{padding:10px}
 table{font-size:12px}
@@ -72,7 +73,13 @@ Account Settings
 
 <table>
 <tr>
-<th>Name</th><th>Project</th><th>Email</th><th>Phone</th><th>City</th><th>Action</th>
+<th>Name</th>
+<th>Project</th>
+<th>Email</th>
+<th>Phone</th>
+<th>City</th>
+<th>Requirements</th>
+<th>Action</th>
 </tr>
 
 {% for client in pending_clients %}
@@ -82,6 +89,7 @@ Account Settings
 <td>{{ client.email }}</td>
 <td>{{ client.phone }}</td>
 <td>{{ client.city }}</td>
+<td class="requirement">{{ client.requirements or 'No requirements provided.' }}</td>
 <td>
 <div class="action-box">
 <form method="POST" action="{{ url_for('approve_client',client_id=client.id) }}">
@@ -96,7 +104,7 @@ onsubmit="return confirmDelete();">
 </td>
 </tr>
 {% else %}
-<tr><td colspan="6">No new client requests.</td></tr>
+<tr><td colspan="7">No new client requests.</td></tr>
 {% endfor %}
 </table>
 
@@ -104,7 +112,14 @@ onsubmit="return confirmDelete();">
 
 <table>
 <tr>
-<th>Client</th><th>Project</th><th>Email</th><th>Phone</th><th>Payment</th><th>History</th><th>Action</th>
+<th>Client</th>
+<th>Project</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Requirements</th>
+<th>Payment</th>
+<th>History</th>
+<th>Action</th>
 </tr>
 
 {% for client in approved_clients %}
@@ -113,6 +128,7 @@ onsubmit="return confirmDelete();">
 <td>{{ client.project_name or '—' }}</td>
 <td>{{ client.email }}</td>
 <td>{{ client.phone }}</td>
+<td class="requirement">{{ client.requirements or 'No requirements provided.' }}</td>
 <td>Approved</td>
 <td>
 <a href="{{ url_for('payment_history',client_id=client.id) }}">View History</a>
@@ -125,19 +141,26 @@ onsubmit="return confirmDelete();">
 </td>
 </tr>
 {% else %}
-<tr><td colspan="7">No approved clients.</td></tr>
+<tr><td colspan="8">No approved clients.</td></tr>
 {% endfor %}
 </table>
 
 <h2 id="payment-done">Payment Done</h2>
 
 <table>
-<tr><th>Client</th><th>Project</th><th>Payment Date</th><th>Action</th></tr>
+<tr>
+<th>Client</th>
+<th>Project</th>
+<th>Requirements</th>
+<th>Payment Date</th>
+<th>Action</th>
+</tr>
 
 {% for client in payment_done %}
 <tr>
 <td>{{ client.client_name }}</td>
 <td>{{ client.project_name or '—' }}</td>
+<td class="requirement">{{ client.requirements or 'No requirements provided.' }}</td>
 <td>{{ client.current_payment_date }}</td>
 <td>
 <form method="POST" action="{{ url_for('delete_client',client_id=client.id) }}"
@@ -147,19 +170,25 @@ onsubmit="return confirmDelete();">
 </td>
 </tr>
 {% else %}
-<tr><td colspan="4">No payments completed this month.</td></tr>
+<tr><td colspan="5">No payments completed this month.</td></tr>
 {% endfor %}
 </table>
 
 <h2 id="payment-not-done">Payment Not Done</h2>
 
 <table>
-<tr><th>Client</th><th>Project</th><th>Action</th></tr>
+<tr>
+<th>Client</th>
+<th>Project</th>
+<th>Requirements</th>
+<th>Action</th>
+</tr>
 
 {% for client in payment_not_done %}
 <tr>
 <td>{{ client.client_name }}</td>
 <td>{{ client.project_name or '—' }}</td>
+<td class="requirement">{{ client.requirements or 'No requirements provided.' }}</td>
 <td>
 <div class="action-box">
 <form method="POST" action="{{ url_for('mark_payment_done',client_id=client.id) }}">
@@ -174,7 +203,7 @@ onsubmit="return confirmDelete();">
 </td>
 </tr>
 {% else %}
-<tr><td colspan="3">All payments completed.</td></tr>
+<tr><td colspan="4">All payments completed.</td></tr>
 {% endfor %}
 </table>
 
